@@ -106,11 +106,7 @@ End-to-end R pipeline that pulls the 1952-2007 Gapminder dataset and walks it th
 
 **Analyst @ Munich Re (_Jan 2026 - Apr 2026_)**
 
-- Cut manual Excel pulls by 90% and saved underwriters 10+ hours/week with Power Automate reporting and a Power BI app; presented loss-ratio and exposure analyses to pricing teams covering a \$100M premium book
-
 **Analyst @ CIBC (_Sept 2025 - Dec 2025_)**
-
-- Reduced false positives 10% and investigation time 15% via feature engineering and backtested anomaly scoring on Microsoft Sentinel, Defender and Proofpoint alerts; lifted reporting efficiency 20% with Python ETL
 
 **Research Project @ University of Toronto (_June 2025 - August 2025_)**
 [Repository](https://github.com/WilliamKwanProgramming/RqPINN-SciML-Algorithms-for-Eigenvalue-Problems)
