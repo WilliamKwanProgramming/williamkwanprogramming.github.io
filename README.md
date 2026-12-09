@@ -104,11 +104,11 @@ End-to-end R pipeline that pulls the 1952-2007 Gapminder dataset and walks it th
 
 - Improved revenue and demand forecast accuracy by 32% with ARIMA, SARIMAX and regression, informing \$1B revenue planning; cut data prep 85% via Databricks, PySpark and SQL pipelines over 2.4M+ records
 
-**Business Analyst Intern @ Munich Re (_Jan 2026 - Apr 2026_)**
+**Analyst @ Munich Re (_Jan 2026 - Apr 2026_)**
 
 - Cut manual Excel pulls by 90% and saved underwriters 10+ hours/week with Power Automate reporting and a Power BI app; presented loss-ratio and exposure analyses to pricing teams covering a \$100M premium book
 
-**ESOC Analyst Intern @ CIBC (_Sept 2025 - Dec 2025_)**
+**Analyst @ CIBC (_Sept 2025 - Dec 2025_)**
 
 - Reduced false positives 10% and investigation time 15% via feature engineering and backtested anomaly scoring on Microsoft Sentinel, Defender and Proofpoint alerts; lifted reporting efficiency 20% with Python ETL
 
