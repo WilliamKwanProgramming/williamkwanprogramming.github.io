@@ -2,3 +2,7 @@ title: William Kwan
 logo: cropped_image.png
 #description:
 theme: jekyll-theme-minimal
+exclude:
+  - cat-bond-selection
+  - utc-tropical-cyclone-event-set
+  - cat-bond-seasonality
