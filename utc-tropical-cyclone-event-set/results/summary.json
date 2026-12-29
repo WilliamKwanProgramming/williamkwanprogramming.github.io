@@ -1,0 +1,238 @@
+{
+  "label": "synthetic demo; separate from the results of the original project",
+  "seed": 20250826,
+  "record_seasons": 60,
+  "record_storms": 613,
+  "model_years": 3600,
+  "model_storms": 37002,
+  "truth_years": 12000,
+  "truth_storms": 121589,
+  "connectors": {
+    "chosen": [
+      "sst_pc1",
+      "shr_pc3"
+    ],
+    "explained_variance": {
+      "sst": [
+        0.309,
+        0.216,
+        0.055
+      ],
+      "shr": [
+        0.404,
+        0.06,
+        0.051
+      ]
+    },
+    "corr_with_latent_a": [
+      0.8,
+      -0.06
+    ],
+    "corr_with_latent_b": [
+      -0.66,
+      0.14
+    ]
+  },
+  "frequency": {
+    "coef_mean": [
+      2.224,
+      -0.426,
+      0.109
+    ],
+    "coef_p05": [
+      2.152,
+      -0.498,
+      0.042
+    ],
+    "coef_p95": [
+      2.297,
+      -0.357,
+      0.177
+    ],
+    "rhat_max": 1.0034,
+    "acceptance": 0.319,
+    "record_corr_rate_vs_counts": 0.793,
+    "holdout_corr_rate_vs_true_rate": 0.978,
+    "holdout_rmse_rate": 1.22,
+    "holdout_rmse_constant_rate": 4.13,
+    "holdout_coverage_50": 0.593,
+    "holdout_coverage_90": 0.905,
+    "mean_storms_per_year": {
+      "record": 10.22,
+      "model": 10.28,
+      "truth": 10.13
+    }
+  },
+  "genesis": {
+    "holdout_gain_dynamic_over_static_pct": 0.2
+  },
+  "storms": {
+    "mean_steps": {
+      "truth": 60.8,
+      "model": 59.9
+    },
+    "landfall_fraction": {
+      "truth": 0.833,
+      "model": 0.809
+    },
+    "lifetime_max_wind_q50_q90_q99": {
+      "truth": [
+        44.2,
+        52.9,
+        60.8
+      ],
+      "model": [
+        43.8,
+        52.6,
+        62.0
+      ]
+    }
+  },
+  "decay_after_landfall": {
+    "hours": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36,
+      39,
+      42,
+      45
+    ],
+    "deficit_fraction_truth": [
+      1.0,
+      0.88,
+      0.774,
+      0.682,
+      0.6,
+      0.528,
+      0.465,
+      0.409,
+      0.36,
+      0.317,
+      0.279,
+      0.245,
+      0.216,
+      0.19,
+      0.168,
+      0.148
+    ],
+    "deficit_fraction_model": [
+      1.0,
+      0.884,
+      0.78,
+      0.688,
+      0.606,
+      0.534,
+      0.471,
+      0.415,
+      0.367,
+      0.324,
+      0.287,
+      0.253,
+      0.223,
+      0.196,
+      0.174,
+      0.153
+    ]
+  },
+  "return_period": {
+    "gate_lon": [
+      15.0,
+      35.0
+    ],
+    "periods_years": [
+      2,
+      5,
+      10,
+      25,
+      50,
+      100,
+      200
+    ],
+    "truth_ms": [
+      41.6,
+      46.7,
+      49.5,
+      52.6,
+      54.5,
+      56.6,
+      58.4
+    ],
+    "model_ms": [
+      41.3,
+      46.4,
+      49.4,
+      53.9,
+      56.9,
+      60.9,
+      64.4
+    ],
+    "model_p05_ms": [
+      41.1,
+      46.2,
+      49.0,
+      53.4,
+      56.3,
+      59.3,
+      62.7
+    ],
+    "model_p95_ms": [
+      41.5,
+      46.6,
+      49.9,
+      54.4,
+      57.9,
+      61.8,
+      65.7
+    ],
+    "model_over_truth": [
+      0.991,
+      0.995,
+      0.998,
+      1.025,
+      1.045,
+      1.076,
+      1.104
+    ],
+    "record_points_inside_envelope_pct": 100.0
+  },
+  "deficit_change_by_band": [
+    {
+      "deficit_hpa": [
+        0,
+        40
+      ],
+      "record_rows": 24379,
+      "truth_mean_change": 0.664,
+      "model_mean_change": 0.668
+    },
+    {
+      "deficit_hpa": [
+        40,
+        75
+      ],
+      "record_rows": 12105,
+      "truth_mean_change": 0.005,
+      "model_mean_change": 0.004
+    },
+    {
+      "deficit_hpa": [
+        75,
+        null
+      ],
+      "record_rows": 268,
+      "truth_mean_change": -0.323,
+      "model_mean_change": -0.05
+    }
+  ],
+  "runtime_seconds": 25.0
+}
