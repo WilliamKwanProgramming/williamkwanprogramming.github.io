@@ -1,0 +1,99 @@
+{
+  "label": "All figures below come from synthetic data generated in this repository.",
+  "event_source": "synthetic",
+  "n_events": 314,
+  "hazard": {
+    "K": 2,
+    "aic_by_K": {
+      "1": 605.5,
+      "2": 552.62,
+      "3": 554.0,
+      "4": 554.27,
+      "5": 557.46
+    },
+    "pearson_dispersion": 0.828,
+    "share_jun_to_nov": 0.9764,
+    "l1_distance_to_true_density": 0.0453
+  },
+  "universe": {
+    "n_deals": 70,
+    "n_bonds": 128,
+    "n_valuations": 3374
+  },
+  "seasonal_market_w0.7": {
+    "exponent_remaining_el": 0.66,
+    "exponent_annual_el": 0.698,
+    "mae_bp": {
+      "held_adjusted": 74.8,
+      "held_baseline": 83.7,
+      "fwd_adjusted": 75.4,
+      "fwd_baseline": 91.6
+    },
+    "gain_held_out_deals_bp": {
+      "mean": 8.91,
+      "lo": -1.16,
+      "hi": 18.58,
+      "n_rows": 3374,
+      "n_clusters": 70
+    },
+    "gain_forward_bp": {
+      "mean": 16.23,
+      "lo": -7.55,
+      "hi": 37.05,
+      "n_rows": 616,
+      "n_clusters": 36
+    },
+    "range": {
+      "adjusted": {
+        "halfwidth_log": 0.223,
+        "coverage": 0.8961,
+        "n_calibration": 2758,
+        "n_test": 616
+      },
+      "baseline": {
+        "halfwidth_log": 0.2489,
+        "coverage": 0.8588,
+        "n_calibration": 2758,
+        "n_test": 616
+      }
+    }
+  },
+  "flat_market_w0.0": {
+    "exponent_remaining_el": 0.627,
+    "exponent_annual_el": 0.68,
+    "mae_bp": {
+      "held_adjusted": 94.3,
+      "held_baseline": 69.4,
+      "fwd_adjusted": 106.5,
+      "fwd_baseline": 69.3
+    },
+    "gain_held_out_deals_bp": {
+      "mean": -24.83,
+      "lo": -34.83,
+      "hi": -15.5,
+      "n_rows": 3374,
+      "n_clusters": 70
+    },
+    "gain_forward_bp": {
+      "mean": -37.2,
+      "lo": -63.91,
+      "hi": -15.24,
+      "n_rows": 616,
+      "n_clusters": 36
+    },
+    "range": {
+      "adjusted": {
+        "halfwidth_log": 0.2791,
+        "coverage": 0.8442,
+        "n_calibration": 2758,
+        "n_test": 616
+      },
+      "baseline": {
+        "halfwidth_log": 0.213,
+        "coverage": 0.9026,
+        "n_calibration": 2758,
+        "n_test": 616
+      }
+    }
+  }
+}
