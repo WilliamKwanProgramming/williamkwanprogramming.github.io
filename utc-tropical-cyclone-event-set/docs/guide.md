@@ -27,9 +27,9 @@ Results of the original implementation that can be stated here:
 | Stochastic year | A single simulated set of storms for a given climate state |
 | PCA, PC weight | Principal component analysis of a field; the weight is the time series of one pattern |
 | Connector | A seasonal mean of a PC weight, used as a predictor of storm counts |
-| $\lambda$ | Expected storm count of a basin in a season |
-| $C_p$, $\Delta p$ | Central pressure; pressure deficit, environmental pressure minus $C_p$ |
-| $V_{max}$ | Maximum sustained wind |
+| $`\lambda`$ | Expected storm count of a basin in a season |
+| $`C_p`$, $`\Delta p`$ | Central pressure; pressure deficit, environmental pressure minus $`C_p`$ |
+| $`V_{max}`$ | Maximum sustained wind |
 | Genesis, lysis | First and last point of a storm |
 | QRF | Quantile regression forest |
 | Return period | Average number of years between exceedances of a level |
@@ -38,7 +38,7 @@ Results of the original implementation that can be stated here:
 
 In plain terms: a catalogue fitted to all of history at once cannot say how risk differs between an El Niño season and a La Niña season. A catalogue in which every simulated year belongs to a named climate state can.
 
-The paper sets out two kinds of variability that a climate-connected event set should sample. The first is the spread of outcomes under one climate state, which comes from weather that monthly fields do not determine. The second is the spread between climate states. The paper samples the first with many stochastic years per state and the second by running many states: the reanalysis seasons 1980 to 2023, and the same seasons from each of 50 members of a climate model ensemble. Its reanalysis set has $44 \times 2{,}500 = 110{,}000$ simulated years and its ensemble set has 550,000.
+The paper sets out two kinds of variability that a climate-connected event set should sample. The first is the spread of outcomes under one climate state, which comes from weather that monthly fields do not determine. The second is the spread between climate states. The paper samples the first with many stochastic years per state and the second by running many states: the reanalysis seasons 1980 to 2023, and the same seasons from each of 50 members of a climate model ensemble. Its reanalysis set has $`44 \times 2{,}500 = 110{,}000`$ simulated years and its ensemble set has 550,000.
 
 The paper's code is not released, and the article describes the algorithms in outline. An implementation therefore has to make choices where the text is silent. The choices made in the original project are internal and are not listed here. Where the demo makes its own choice, the text below says so.
 
@@ -70,11 +70,11 @@ The demo replaces all of this with `world.py`:
 
 - a 60 by 45 degree box with ocean to the south and a single wavy coast near 31 degrees north;
 - six monthly fields per season of SST, shear and two steering components;
-- two hidden indices per season, $a$ and $b$, drawn from a standard normal. Index $a$ raises shear over the genesis region and cools the east of the basin. Index $b$ warms the genesis region and strengthens the easterly steering;
+- two hidden indices per season, $`a`$ and $`b`$, drawn from a standard normal. Index $`a`$ raises shear over the genesis region and cools the east of the basin. Index $`b`$ warms the genesis region and strengthens the easterly steering;
 - smooth spatial noise on every field;
-- a true storm process (`TruthKernel`) with a known rate $\log\lambda = \log 9 - 0.30a + 0.30b$.
+- a true storm process (`TruthKernel`) with a known rate $`\log\lambda = \log 9 - 0.30a + 0.30b`$.
 
-The model is never given $a$, $b$ or the base fields. It sees the fields and the storm record.
+The model is never given $`a`$, $`b`$ or the base fields. It sees the fields and the storm record.
 
 ## 4. Climate connectors and storm frequency
 
@@ -84,9 +84,11 @@ In plain terms: squeeze each map into a few numbers, keep the numbers that have 
 
 The paper standardises each field and decomposes it as
 
-$$\mathrm{FLD}(t) = \mu + \sigma \sum_i W_i(t)\,\mathrm{PC}_i ,$$
+```math
+\mathrm{FLD}(t) = \mu + \sigma \sum_i W_i(t)\,\mathrm{PC}_i ,
+```
 
-where $\mathrm{PC}_i$ is a spatial pattern and $W_i(t)$ its weight in month $t$. Modes are kept when their weights correlate with storm activity in a basin and the link has a physical explanation. The paper ends with 13 such patterns, and each basin uses two or three.
+where $`\mathrm{PC}_i`$ is a spatial pattern and $`W_i(t)`$ its weight in month $`t`$. Modes are kept when their weights correlate with storm activity in a basin and the link has a physical explanation. The paper ends with 13 such patterns, and each basin uses two or three.
 
 `patterns.FieldPCA` does the same with a singular value decomposition. The demo standardises each cell within each calendar month, which removes the seasonal cycle before the decomposition. That is a choice of the demo. One of the tests checks that summing all modes rebuilds the field exactly.
 
@@ -94,28 +96,30 @@ where $\mathrm{PC}_i$ is a spatial pattern and $W_i(t)$ its weight in month $t$.
 
 A connector is the mean of a PC weight over the active months of the season. `candidate_connectors` builds one candidate per retained mode of SST and shear, six in all. `pick_connectors` chooses two by correlation with the record's seasonal counts, the second against the residual of the first.
 
-Demo result: the first pick is the leading SST mode, with correlation 0.80 with $a$ and $-0.66$ with $b$. PCA has no reason to return the hidden indices one per mode, and here the leading mode is close to the combination $a - b$ that the true rate depends on. The second pick is the third shear mode, which is almost unrelated to either index (correlations $-0.06$ and $0.14$). It was picked because, out of the remaining candidates, it happened to line up best with the residual counts of 60 seasons. Section 4.4 returns to this.
+Demo result: the first pick is the leading SST mode, with correlation 0.80 with $`a`$ and $`-0.66`$ with $`b`$. PCA has no reason to return the hidden indices one per mode, and here the leading mode is close to the combination $`a - b`$ that the true rate depends on. The second pick is the third shear mode, which is almost unrelated to either index (correlations $`-0.06`$ and $`0.14`$). It was picked because, out of the remaining candidates, it happened to line up best with the residual counts of 60 seasons. Section 4.4 returns to this.
 
 ### 4.3 The count model
 
 Following the paper,
 
-$$n_k \sim \mathrm{Poisson}(\lambda_k), \qquad \log\lambda_k = \beta_0 + \sum_i \beta_i\,C_i(k),$$
+```math
+n_k \sim \mathrm{Poisson}(\lambda_k), \qquad \log\lambda_k = \beta_0 + \sum_i \beta_i\,C_i(k),
+```
 
 with the coefficients treated as uncertain and given a posterior distribution.
 
-`counts.fit_poisson` standardises the connectors, puts independent normal priors on the coefficients, finds the posterior mode by Newton's method, and runs four random-walk Metropolis chains with a proposal covariance taken from the curvature at the mode. With $d$ coefficients the proposal is scaled by $2.4^2/d$. Convergence is checked with the $\hat R$ statistic.
+`counts.fit_poisson` standardises the connectors, puts independent normal priors on the coefficients, finds the posterior mode by Newton's method, and runs four random-walk Metropolis chains with a proposal covariance taken from the curvature at the mode. With $`d`$ coefficients the proposal is scaled by $`2.4^2/d`$. Convergence is checked with the $`\hat R`$ statistic.
 
-When counts are simulated, each stochastic year takes its own posterior draw of $\beta$ before the Poisson draw. The count distribution of a state is then a mixture of Poissons, wider than a single Poisson at the posterior mean.
+When counts are simulated, each stochastic year takes its own posterior draw of $`\beta`$ before the Poisson draw. The count distribution of a state is then a mixture of Poissons, wider than a single Poisson at the posterior mean.
 
 ### 4.4 Demo results
 
 | Quantity | Value (demo) |
 | --- | --- |
-| $\hat R$, largest | 1.003 |
+| $`\hat R`$, largest | 1.003 |
 | Acceptance rate | 0.32 |
-| Coefficient of connector 1, mean and 5 to 95% | $-0.43$ ($-0.50$, $-0.36$) |
-| Coefficient of connector 2, mean and 5 to 95% | $0.11$ ($0.04$, $0.18$) |
+| Coefficient of connector 1, mean and 5 to 95% | $`-0.43`$ ($`-0.50`$, $`-0.36`$) |
+| Coefficient of connector 2, mean and 5 to 95% | $`0.11`$ ($`0.04`$, $`0.18`$) |
 | Correlation of posterior mean rate with true rate, 20 held-out states | 0.98 |
 | RMSE of the rate on held-out states, model / constant rate | 1.22 / 4.13 |
 | True counts inside the 50% / 90% predictive interval, held-out states | 59.3% / 90.5% |
@@ -135,7 +139,9 @@ In plain terms: storms start where and when they have started before, nudged by 
 
 The paper scales a smoothed historical genesis map cell by cell:
 
-$$P_{dyn}(k) \propto P_{static}(k)\;\frac{1 + \mathrm{SST}_{anom}(k)/|\mathrm{SST}(k)|}{1 + \mathrm{SHR}_{anom}(k)/|\mathrm{SHR}(k)|}.$$
+```math
+P_{dyn}(k) \propto P_{static}(k)\;\frac{1 + \mathrm{SST}_{anom}(k)/|\mathrm{SST}(k)|}{1 + \mathrm{SHR}_{anom}(k)/|\mathrm{SHR}(k)|}.
+```
 
 Warm anomalies raise the probability of genesis in a cell and extra shear lowers it. The paper states that the dynamic map raises the average probability at observed genesis points by up to 14.8% overall and 28% in the North Atlantic.
 
@@ -145,19 +151,21 @@ Demo result: on held-out states the dynamic map gives true genesis points 0.2% m
 
 ### 5.2 Genesis date
 
-The paper forms a climate-based monthly probability $P_{clim} = P_{SST}\cdot P_{SHR}^2\cdot P_{MSLP}$, averages it with the historical monthly probability, interpolates to days and draws the hour uniformly.
+The paper forms a climate-based monthly probability $`P_{clim} = P_{SST}\cdot P_{SHR}^2\cdot P_{MSLP}`$, averages it with the historical monthly probability, interpolates to days and draws the hour uniformly.
 
-The demo has no pressure field, so it uses $P_{SST}\cdot P_{SHR}^2$ with region-mean SST and inverse shear normalised over the six months, averaged with the record's monthly frequencies. Storms keep the fields of their genesis month for their whole life.
+The demo has no pressure field, so it uses $`P_{SST}\cdot P_{SHR}^2`$ with region-mean SST and inverse shear normalised over the six months, averaged with the record's monthly frequencies. Storms keep the fields of their genesis month for their whole life.
 
 ### 5.3 The track model
 
 The paper draws the hourly change in latitude and in longitude from two quantile regression forests. Inputs include the storm's speed and heading, its previous displacements, the steering flow, shear gradients, pressure and SST. Latitude and longitude are deliberately left out. A forest without position has to explain motion through the environment and the storm's own history.
 
-A quantile regression forest (Meinshausen 2006) is a random forest that keeps all training targets in each leaf. For a query $x$, target $y_j$ gets the weight
+A quantile regression forest (Meinshausen 2006) is a random forest that keeps all training targets in each leaf. For a query $`x`$, target $`y_j`$ gets the weight
 
-$$w_j(x) = \frac{1}{T}\sum_{t=1}^{T}\frac{\mathbf{1}\{x_j \in L_t(x)\}}{|L_t(x)|},$$
+```math
+w_j(x) = \frac{1}{T}\sum_{t=1}^{T}\frac{\mathbf{1}\{x_j \in L_t(x)\}}{|L_t(x)|},
+```
 
-where $L_t(x)$ is the leaf of tree $t$ that $x$ falls in. The weighted targets estimate the conditional distribution. Drawing a tree uniformly and then a training target uniformly from the leaf reached in that tree is a draw from the same distribution, which is what `forests.SamplingForest.sample` does on top of scikit-learn's `RandomForestRegressor`. For each tree the training rows are sorted by leaf once at fit time, so a draw is an index lookup.
+where $`L_t(x)`$ is the leaf of tree $`t`$ that $`x`$ falls in. The weighted targets estimate the conditional distribution. Drawing a tree uniformly and then a training target uniformly from the leaf reached in that tree is a draw from the same distribution, which is what `forests.SamplingForest.sample` does on top of scikit-learn's `RandomForestRegressor`. For each tree the training rows are sorted by leaf once at fit time, so a draw is an index lookup.
 
 The demo's track features are the previous change in latitude, the previous change in longitude and the two steering components at the storm's cell. Position is excluded as in the paper. The first step has zero previous motion in both the true process and the model.
 
@@ -169,13 +177,15 @@ In plain terms: the model follows central pressure, turns it into wind, lets sto
 
 ### 6.1 Pressure and wind
 
-The paper models central pressure at genesis and its hourly change with quantile regression forests. Inputs include previous pressure changes, distance to land, shear, sea level pressure, SST and gradients. Wind is derived from the pressure deficit through a coefficient $\alpha$, which has its own forest.
+The paper models central pressure at genesis and its hourly change with quantile regression forests. Inputs include previous pressure changes, distance to land, shear, sea level pressure, SST and gradients. Wind is derived from the pressure deficit through a coefficient $`\alpha`$, which has its own forest.
 
 The demo uses the textbook square-root form that follows from gradient balance in a Holland (1980) vortex,
 
-$$V_{max} = \alpha\sqrt{\Delta p}, \qquad \alpha = \sqrt{B/(\rho e)},$$
+```math
+V_{max} = \alpha\sqrt{\Delta p}, \qquad \alpha = \sqrt{B/(\rho e)},
+```
 
-with $\Delta p$ the pressure deficit, $B$ the Holland shape parameter and $\rho$ air density. Environmental pressure is a constant 1010 hPa, so the state variable is the deficit itself. The forest for the change in deficit uses the current deficit, the previous change, SST, shear, a land flag and the number of steps spent over land. The forest for $\alpha$ uses the deficit and the land flag.
+with $`\Delta p`$ the pressure deficit, $`B`$ the Holland shape parameter and $`\rho`$ air density. Environmental pressure is a constant 1010 hPa, so the state variable is the deficit itself. The forest for the change in deficit uses the current deficit, the previous change, SST, shear, a land flag and the number of steps spent over land. The forest for $`\alpha`$ uses the deficit and the land flag.
 
 ### 6.2 Lysis
 
@@ -198,7 +208,7 @@ A landfall in the demo is the first step at which a storm's centre is north of t
 
 In plain terms: one loop advances all live storms together, and the same loop is used for the true process and for the fitted model.
 
-`stepper.run_storms` holds the state of every storm as arrays. At each step it looks up the fields at each storm's cell, builds a feature dictionary, and asks a kernel for four things: $\alpha$, the probability that this step is the last, and the next changes in latitude, longitude and deficit. `world.TruthKernel` answers from the known equations. `forests.FittedKernel` answers from the fitted forests. Sharing the loop means that any difference between the two event sets comes from the kernels and from genesis and counts, and cannot come from bookkeeping.
+`stepper.run_storms` holds the state of every storm as arrays. At each step it looks up the fields at each storm's cell, builds a feature dictionary, and asks a kernel for four things: $`\alpha`$, the probability that this step is the last, and the next changes in latitude, longitude and deficit. `world.TruthKernel` answers from the known equations. `forests.FittedKernel` answers from the fitted forests. Sharing the loop means that any difference between the two event sets comes from the kernels and from genesis and counts, and cannot come from bookkeeping.
 
 `stepper.training_table` rebuilds features from a track record by differencing consecutive points, the way one would from a best-track archive. A test checks that these features are identical to what the loop fed the kernel when the record was generated. A mismatch between training features and simulation features is easy to introduce in a model of this kind and hard to see in the output.
 
@@ -224,7 +234,7 @@ The results that can be stated are listed in chapter 0. They cover long-run basi
 
 ### 10.2 The demo against its truth
 
-The target is the annual maximum landfall wind on the coast segment between 15 and 35 degrees longitude. For a set of $N$ years with annual maxima $m_1,\dots,m_N$, the level with return period $T$ is the empirical $(1 - 1/T)$ quantile of the maxima.
+The target is the annual maximum landfall wind on the coast segment between 15 and 35 degrees longitude. For a set of $`N`$ years with annual maxima $`m_1,\dots,m_N`$, the level with return period $`T`$ is the empirical $`(1 - 1/T)`$ quantile of the maxima.
 
 | Return period (years) | 2 | 5 | 10 | 25 | 50 | 100 | 200 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -243,7 +253,7 @@ The cause can be located because the truth is available. The table compares the 
 | --- | --- | --- | --- |
 | below 40 | 24,379 | 0.664 | 0.668 |
 | 40 to 75 | 12,105 | 0.005 | 0.004 |
-| above 75 | 268 | $-0.323$ | $-0.050$ |
+| above 75 | 268 | $`-0.323`$ | $`-0.050`$ |
 
 In the true process a very deep storm is above the intensity its environment supports and fills. The forest has only 268 examples of this. Its leaves at the top of the deficit range also contain weaker storms that were still deepening, so the sampled changes are close to zero on average and simulated storms hold extreme intensity for too long. This is an edge effect of tree models combined with a thin tail in the record.
 

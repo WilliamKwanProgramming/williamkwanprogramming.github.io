@@ -33,7 +33,7 @@ clean prices --> discount margin -------------------------------------+         
 ### 1.4 Statistical tools used
 
 - Poisson regression for counts, with a log link.
-- AIC, $2p - 2\ell$, to choose the number of harmonics.
+- AIC, $`2p - 2\ell`$, to choose the number of harmonics.
 - The Theil-Sen estimator: the median of all pairwise slopes, which a few outliers cannot move much.
 - Split-conformal prediction: a range built from the empirical quantile of past absolute errors.
 - The cluster bootstrap: resampling groups of dependent observations together.
@@ -46,11 +46,13 @@ clean prices --> discount margin -------------------------------------+         
 - **Bonds.** 70 deals with one to three tranches, issue dates between 2019 and 2023, terms of two to four years, and lognormal annual EL. Identifiers look like `SYN-012-B`.
 - **Quotes.** At each month end from January 2020 to December 2024, every live bond with at least 120 days to maturity gets a spread
 
-$$s = \phi + \exp\left(a_t + \beta \ln r + \delta_{\text{deal}} + \varepsilon\right), \qquad \ln r = w \ln \text{EL}_{\text{rem}} + (1 - w) \ln \text{EL}_{\text{ann}},$$
+```math
+s = \phi + \exp\left(a_t + \beta \ln r + \delta_{\text{deal}} + \varepsilon\right), \qquad \ln r = w \ln \text{EL}_{\text{rem}} + (1 - w) \ln \text{EL}_{\text{ann}},
+```
 
-  where $a_t$ is a slowly moving market level, $\delta_{\text{deal}}$ a deal effect and $\varepsilon$ an autocorrelated bond-level error. The spread is turned into a clean price, rounded to the cent. The analysis sees only the price.
+  where $`a_t`$ is a slowly moving market level, $`\delta_{\text{deal}}`$ a deal effect and $`\varepsilon`$ an autocorrelated bond-level error. The spread is turned into a clean price, rounded to the cent. The analysis sees only the price.
 
-The weight $w$ controls how much the simulated market cares about the calendar. With $w = 0$ it prices annual EL only. All parameters ($\phi$, $\beta$, the volatilities, $w$) are invented.
+The weight $`w`$ controls how much the simulated market cares about the calendar. With $`w = 0`$ it prices annual EL only. All parameters ($`\phi`$, $`\beta`$, the volatilities, $`w`$) are invented.
 
 If a HURDAT2 file is placed at `data/hurdat2.txt`, the hazard curve is fitted to its hurricane-strength landfall records inside a rough continental US latitude and longitude box. HURDAT2 is NOAA's public best-track database.
 
@@ -58,29 +60,31 @@ If a HURDAT2 file is placed at `data/hurdat2.txt`, the hazard curve is fitted to
 
 ### 3.1 What it is
 
-A set of 365 non-negative numbers $p_1, \dots, p_{365}$ that sum to one. $p_j$ is the share of a year's landfalls expected in the $j$-th slice of the year. The relative hazard $365\, p_j$ equals one on an average day.
+A set of 365 non-negative numbers $`p_1, \dots, p_{365}`$ that sum to one. $`p_j`$ is the share of a year's landfalls expected in the $`j`$-th slice of the year. The relative hazard $`365\, p_j`$ equals one on an average day.
 
 ### 3.2 Counts
 
-Each event date is mapped to the phase $u = \text{day of year} / \text{days in year}$, and the phases are counted in 365 equal bins. Working in phase means a leap year needs no special treatment: 31 December is $u = 1$ in every year.
+Each event date is mapped to the phase $`u = \text{day of year} / \text{days in year}`$, and the phases are counted in 365 equal bins. Working in phase means a leap year needs no special treatment: 31 December is $`u = 1`$ in every year.
 
 The curve describes when events happen. It gives every event the same weight, whatever its size.
 
 ### 3.3 The harmonic model
 
-Raw daily counts are noisy, so a smooth periodic function is fitted. With $u_j$ the midpoint of bin $j$,
+Raw daily counts are noisy, so a smooth periodic function is fitted. With $`u_j`$ the midpoint of bin $`j`$,
 
-$$Y_j \sim \text{Poisson}(\mu_j), \qquad \log \mu_j = \beta_0 + \sum_{k=1}^{K} \left[ a_k \cos(2\pi k u_j) + c_k \sin(2\pi k u_j) \right].$$
+```math
+Y_j \sim \text{Poisson}(\mu_j), \qquad \log \mu_j = \beta_0 + \sum_{k=1}^{K} \left[ a_k \cos(2\pi k u_j) + c_k \sin(2\pi k u_j) \right].
+```
 
-The log link keeps $\mu_j$ positive and the harmonics make the curve join up smoothly across the year end. The fit uses iteratively reweighted least squares: at each step the working response $z = \eta + (y - \mu)/\mu$ is regressed on the harmonics with weights $\mu$. Steps are damped, because empty winter bins push the linear predictor a long way.
+The log link keeps $`\mu_j`$ positive and the harmonics make the curve join up smoothly across the year end. The fit uses iteratively reweighted least squares: at each step the working response $`z = \eta + (y - \mu)/\mu`$ is regressed on the harmonics with weights $`\mu`$. Steps are damped, because empty winter bins push the linear predictor a long way.
 
-$K$ runs from 1 to 5 and the lowest AIC is kept. In the demo run $K = 2$ wins, with AIC 552.6 against 605.5 for $K = 1$ and 554.0 for $K = 3$.
+$`K`$ runs from 1 to 5 and the lowest AIC is kept. In the demo run $`K = 2`$ wins, with AIC 552.6 against 605.5 for $`K = 1`$ and 554.0 for $`K = 3`$.
 
-The density is $p_j = \mu_j / \sum_i \mu_i$.
+The density is $`p_j = \mu_j / \sum_i \mu_i`$.
 
 ### 3.4 Checking the fit
 
-Because the simulating density is known, the fit can be compared with it. The $L_1$ distance between the two is 0.045 in the demo run. The Pearson dispersion statistic is 0.83, which gives no sign of overdispersion. That is expected, since the simulated counts are Poisson. Observed landfall counts tend to cluster in active years, and a negative binomial model would be the usual next step if the statistic were well above one.
+Because the simulating density is known, the fit can be compared with it. The $`L_1`$ distance between the two is 0.045 in the demo run. The Pearson dispersion statistic is 0.83, which gives no sign of overdispersion. That is expected, since the simulated counts are Poisson. Observed landfall counts tend to cluster in active years, and a negative binomial model would be the usual next step if the statistic were well above one.
 
 ![hazard curve](../figures/hazard_curve.png)
 
@@ -90,25 +94,29 @@ Because the simulating density is known, the fit can be compared with it. The $L
 
 ### 4.1 Season position
 
-Let $F(u) = \sum_{j \le 365u} p_j$, interpolated linearly inside a bin. The season position of a date is
+Let $`F(u) = \sum_{j \le 365u} p_j`$, interpolated linearly inside a bin. The season position of a date is
 
-$$S(d) = \text{year}(d) + F(u_d).$$
+```math
+S(d) = \text{year}(d) + F(u_d).
+```
 
-It is continuous across the year end and rises by one per year. With the curve fitted in the demo run, $F$ is 0.062 on 1 July, 0.430 on 1 September, 0.867 on 1 October and 0.995 on 1 November.
+It is continuous across the year end and rises by one per year. With the curve fitted in the demo run, $`F`$ is 0.062 on 1 July, 0.430 on 1 September, 0.867 on 1 October and 0.995 on 1 November.
 
 ### 4.2 Covered seasons
 
-For a valuation date $t$, cover start $T_s$ and cover end $T_c$,
+For a valuation date $`t`$, cover start $`T_s`$ and cover end $`T_c`$,
 
-$$N = \max\{0,\; S(T_c) - S(\max(t, T_s))\}.$$
+```math
+N = \max\{0,\; S(T_c) - S(\max(t, T_s))\}.
+```
 
-Only future cover counts, and $N$ is zero once cover has ended. Over whole calendar years $N$ is the number of years.
+Only future cover counts, and $`N`$ is zero once cover has ended. Over whole calendar years $`N`$ is the number of years.
 
 ### 4.3 Worked example
 
 An invented bond with cover from 1 April 2024, valued on 20 October 2024, using the curve from the demo run:
 
-| Cover ends | Covered seasons $N$ | Years left $\tau$ |
+| Cover ends | Covered seasons $`N`$ | Years left $`\tau`$ |
 |---|---|---|
 | 31 December 2026 | 2.021 | 2.197 |
 | 30 April 2026 | 1.025 | 1.526 |
@@ -117,15 +125,17 @@ In the first row, 0.021 of the 2024 season is left and two full seasons follow. 
 
 ### 4.4 Remaining expected loss
 
-$$\text{EL}_{\text{rem}} = \text{EL}_{\text{ann}} \cdot \frac{N}{\tau}.$$
+```math
+\text{EL}_{\text{rem}} = \text{EL}_{\text{ann}} \cdot \frac{N}{\tau}.
+```
 
-$\text{EL}_{\text{ann}} \cdot N$ is the expected loss still ahead, as a share of principal. Dividing by $\tau$ puts it on a per-year basis so that it can be compared with a spread. With an annual EL of 150bp the two rows above give 138.0bp and 100.8bp.
+$`\text{EL}_{\text{ann}} \cdot N`$ is the expected loss still ahead, as a share of principal. Dividing by $`\tau`$ puts it on a per-year basis so that it can be compared with a spread. With an annual EL of 150bp the two rows above give 138.0bp and 100.8bp.
 
 ![remaining EL](../figures/remaining_el.png)
 
 *An invented three-year bond. Left: covered seasons fall in steps while time to maturity falls linearly. Right: remaining EL moves above and below the annual figure through each year and collapses after the last covered season.*
 
-The formula gives every covered season an equal share of risk and treats the bond as untouched by past events. As $N \to 0$ the logarithm of $\text{EL}_{\text{rem}}$ diverges, so the demo leaves out bonds with fewer than 0.2 covered seasons left. That cut-off is a choice made for this demo.
+The formula gives every covered season an equal share of risk and treats the bond as untouched by past events. As $`N \to 0`$ the logarithm of $`\text{EL}_{\text{rem}}`$ diverges, so the demo leaves out bonds with fewer than 0.2 covered seasons left. That cut-off is a choice made for this demo.
 
 ## 5. Discount margin
 
@@ -135,13 +145,15 @@ A price alone says little about value, because coupon and maturity differ from b
 
 ### 5.2 Definition
 
-The bond pays a coupon $c = 100 (r + \text{coupon}) / 4$ each quarter and 100 at maturity. Payment dates step back from maturity in three-month intervals. With $t_i$ the time to payment $i$ in years (actual days over 365), the discount margin $m$ solves
+The bond pays a coupon $`c = 100 (r + \text{coupon}) / 4`$ each quarter and 100 at maturity. Payment dates step back from maturity in three-month intervals. With $`t_i`$ the time to payment $`i`$ in years (actual days over 365), the discount margin $`m`$ solves
 
-$$P_{\text{clean}} + A = \sum_{i=1}^{n} c\, D_i + 100\, D_n, \qquad D_i = \left(1 + \frac{r + m}{4}\right)^{-4 t_i},$$
+```math
+P_{\text{clean}} + A = \sum_{i=1}^{n} c\, D_i + 100\, D_n, \qquad D_i = \left(1 + \frac{r + m}{4}\right)^{-4 t_i},
+```
 
-where $A$ is the coupon accrued linearly since the previous payment date. This is the standard discount margin calculation for a floating-rate note with a flat index assumption. The demo sets $r = 0$, so only the spread component is modelled.
+where $`A`$ is the coupon accrued linearly since the previous payment date. This is the standard discount margin calculation for a floating-rate note with a flat index assumption. The demo sets $`r = 0`$, so only the spread component is modelled.
 
-There is no closed form for $m$. The left side minus the right side is monotone in $m$, so Brent's method finds the root between two bracketing values.
+There is no closed form for $`m`$. The left side minus the right side is monotone in $`m`$, so Brent's method finds the root between two bracketing values.
 
 ### 5.3 Worked example
 
@@ -167,19 +179,23 @@ In the demo every synthetic bond is treated as a single-peril US hurricane bond.
 
 ### 7.1 Choosing peers
 
-For a target bond $i$ on a given date, candidates are all bonds from other deals quoted on that date. Sister tranches are excluded because they share deal-specific pricing, and including them would let a deal partly set its own benchmark. The distance to candidate $j$ is
+For a target bond $`i`$ on a given date, candidates are all bonds from other deals quoted on that date. Sister tranches are excluded because they share deal-specific pricing, and including them would let a deal partly set its own benchmark. The distance to candidate $`j`$ is
 
-$$d_{ij} = \left| \ln r_i - \ln r_j \right| + \lambda \left| \tau_i - \tau_j \right|,$$
+```math
+d_{ij} = \left| \ln r_i - \ln r_j \right| + \lambda \left| \tau_i - \tau_j \right|,
+```
 
-with $\lambda = 0.3$ per year in the demo. The $k = 8$ nearest are the peers. Both values are demo choices.
+with $`\lambda = 0.3`$ per year in the demo. The $`k = 8`$ nearest are the peers. Both values are demo choices.
 
 ### 7.2 Scaling a peer to the target's risk
 
-A peer rarely has exactly the target's risk. If spreads follow a power law in risk, $s \propto r^b$, a peer with spread $s_j$ and risk $r_j$ implies $s_j (r_i / r_j)^b$ for the target. The implied spread is the median over the peers:
+A peer rarely has exactly the target's risk. If spreads follow a power law in risk, $`s \propto r^b`$, a peer with spread $`s_j`$ and risk $`r_j`$ implies $`s_j (r_i / r_j)^b`$ for the target. The implied spread is the median over the peers:
 
-$$\hat{s}_i = \operatorname{median}_{j} \; s_j \left( \frac{r_i}{r_j} \right)^{b}.$$
+```math
+\hat{s}_i = \mathrm{median}_{j} \; s_j \left( \frac{r_i}{r_j} \right)^{b}.
+```
 
-The exponent $b$ is estimated on each date as the Theil-Sen slope of $\ln s$ on $\ln r$ over the bonds outside the target's deal. $b = 1$ would mean spread proportional to risk. In the synthetic market the additive floor $\phi$ and the blend of the two risk measures in the pricing rule flatten the relation, and the estimates come out below the $\beta = 0.8$ used in the simulation: the median over pre-split dates is 0.66 with remaining EL and 0.70 with annual EL.
+The exponent $`b`$ is estimated on each date as the Theil-Sen slope of $`\ln s`$ on $`\ln r`$ over the bonds outside the target's deal. $`b = 1`$ would mean spread proportional to risk. In the synthetic market the additive floor $`\phi`$ and the blend of the two risk measures in the pricing rule flatten the relation, and the estimates come out below the $`\beta = 0.8`$ used in the simulation: the median over pre-split dates is 0.66 with remaining EL and 0.70 with annual EL.
 
 ![log-log relation](../figures/loglog_relation.png)
 
@@ -187,19 +203,21 @@ The exponent $b$ is estimated on each date as the Theil-Sen slope of $\ln s$ on 
 
 ### 7.3 Two variants
 
-The same procedure runs twice. The adjusted variant uses $r = \text{EL}_{\text{rem}}$ for both the distance and the scaling. The baseline uses $r = \text{EL}_{\text{ann}}$. Everything else is identical, so any difference in accuracy comes from the seasonal adjustment.
+The same procedure runs twice. The adjusted variant uses $`r = \text{EL}_{\text{rem}}`$ for both the distance and the scaling. The baseline uses $`r = \text{EL}_{\text{ann}}`$. Everything else is identical, so any difference in accuracy comes from the seasonal adjustment.
 
 ## 8. The range
 
 An implied spread without an error band invites over-reading small gaps. The band here comes from how wrong the method has been before.
 
-For every valuation before the split date (1 January 2024 in the demo) the score is $e = |\ln(s / \hat{s})|$. With $n$ calibration scores and level $1 - \alpha = 0.9$, the half-width $q$ is the $\lceil (n + 1)(1 - \alpha) \rceil$-th smallest score. The range for a later valuation is
+For every valuation before the split date (1 January 2024 in the demo) the score is $`e = |\ln(s / \hat{s})|`$. With $`n`$ calibration scores and level $`1 - \alpha = 0.9`$, the half-width $`q`$ is the $`\lceil (n + 1)(1 - \alpha) \rceil`$-th smallest score. The range for a later valuation is
 
-$$\left[ \hat{s}\, e^{-q},\; \hat{s}\, e^{q} \right].$$
+```math
+\left[ \hat{s}\, e^{-q},\; \hat{s}\, e^{q} \right].
+```
 
-Under exchangeability this covers a new observation with probability at least $1 - \alpha$. A split in time is not exchangeable, so the coverage has to be checked. In the demo run with $w = 0.7$:
+Under exchangeability this covers a new observation with probability at least $`1 - \alpha`$. A split in time is not exchangeable, so the coverage has to be checked. In the demo run with $`w = 0.7`$:
 
-| Variant | Half-width $q$ (log) | Coverage on 2024 valuations |
+| Variant | Half-width $`q`$ (log) | Coverage on 2024 valuations |
 |---|---|---|
 | adjusted | 0.223 | 89.6% |
 | baseline | 0.249 | 85.9% |
@@ -226,7 +244,9 @@ Section 7 uses remaining EL by assumption. The test asks whether that assumption
 
 For each valuation the gain of the adjusted variant is
 
-$$g = \left| s - \hat{s}^{\text{base}} \right| - \left| s - \hat{s}^{\text{adj}} \right| \quad \text{(bp)}.$$
+```math
+g = \left| s - \hat{s}^{\text{base}} \right| - \left| s - \hat{s}^{\text{adj}} \right| \quad \text{(bp)}.
+```
 
 A positive mean gain favours the adjustment. Monthly quotes of the same deal are far from independent, so resampling rows would overstate the evidence. The bootstrap resamples whole deals with replacement 5,000 times and recomputes the mean gain each time. The interval runs from the 2.5% to the 97.5% quantile of the resampled means.
 
@@ -234,10 +254,10 @@ A positive mean gain favours the adjustment. Monthly quotes of the same deal are
 
 | Synthetic market | Test | Valuations | Deals | Mean gain (bp) | 95% interval |
 |---|---|---|---|---|---|
-| $w = 0.7$ | held-out deals | 3,374 | 70 | 8.9 | -1.2 to 18.6 |
-| $w = 0.7$ | forward | 616 | 36 | 16.2 | -7.5 to 37.0 |
-| $w = 0$ | held-out deals | 3,374 | 70 | -24.8 | -34.8 to -15.5 |
-| $w = 0$ | forward | 616 | 36 | -37.2 | -63.9 to -15.2 |
+| $`w = 0.7`$ | held-out deals | 3,374 | 70 | 8.9 | -1.2 to 18.6 |
+| $`w = 0.7`$ | forward | 616 | 36 | 16.2 | -7.5 to 37.0 |
+| $`w = 0`$ | held-out deals | 3,374 | 70 | -24.8 | -34.8 to -15.5 |
+| $`w = 0`$ | forward | 616 | 36 | -37.2 | -63.9 to -15.2 |
 
 ![bootstrap](../figures/bootstrap_gain.png)
 
@@ -284,10 +304,10 @@ Inputs: none, apart from the optional `data/hurdat2.txt`. Outputs: six PNG files
 |---|---|
 | Annual EL | Modelled average loss of principal per year, in bp |
 | Clean price | Quoted price excluding accrued interest |
-| Covered seasons | Seasons of hazard between the valuation date and the end of cover, $N$ |
+| Covered seasons | Seasons of hazard between the valuation date and the end of cover, $`N`$ |
 | Discount margin | Spread over the index at which discounted payments equal the dirty price |
 | Relative hazard | Seasonal density divided by the uniform density |
-| Remaining EL | $\text{EL}_{\text{ann}} \cdot N / \tau$ |
-| Season position | Calendar year plus the cumulative seasonal share, $S(d)$ |
+| Remaining EL | $`\text{EL}_{\text{ann}} \cdot N / \tau`$ |
+| Season position | Calendar year plus the cumulative seasonal share, $`S(d)`$ |
 | Sponsor | The party buying protection through the bond |
 | Theil-Sen slope | Median of pairwise slopes |

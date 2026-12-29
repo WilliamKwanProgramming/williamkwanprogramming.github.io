@@ -21,9 +21,9 @@ The original implementation followed the paper for six basins (North Atlantic, E
 
 | Stage | Method |
 | --- | --- |
-| Climate patterns | PCA of standardised monthly fields. A field is written as $\mathrm{FLD}(t) = \mu + \sigma \sum_i W_i(t)\,\mathrm{PC}_i$. |
-| Connectors | Peak-season means of selected PC weights $W_i$. |
-| Basin frequency | Bayesian Poisson regression: $n_k \sim \mathrm{Poisson}(\lambda_k)$, $\log \lambda_k = \beta_0 + \sum_i \beta_i C_i(k)$. |
+| Climate patterns | PCA of standardised monthly fields. A field is written as $`\mathrm{FLD}(t) = \mu + \sigma \sum_i W_i(t)\,\mathrm{PC}_i`$. |
+| Connectors | Peak-season means of selected PC weights $`W_i`$. |
+| Basin frequency | Bayesian Poisson regression: $`n_k \sim \mathrm{Poisson}(\lambda_k)`$, $`\log \lambda_k = \beta_0 + \sum_i \beta_i C_i(k)`$. |
 | Genesis | A static historical map rescaled each season by SST and shear anomalies; a monthly date distribution that mixes history and the season's climate. |
 | Track | Hourly changes in latitude and longitude drawn from quantile regression forests. Position is not a feature. |
 | Intensity | Central pressure at genesis and its hourly change from quantile regression forests; maximum wind from the pressure deficit. |

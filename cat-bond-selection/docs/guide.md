@@ -83,11 +83,13 @@ Two features of this market shape the method. The expected excess return of a ty
 
 The Swiss Re Global Cat Bond Index is a widely used benchmark for cat bond portfolios. Swiss Re Capital Markets launched its cat bond indices in 2007 and publishes a methodology document. In broad terms the index is calculated weekly from indicative prices, weights bonds by market value, and comes as a total return series with price return and coupon return components.
 
-The general arithmetic of a market-value-weighted index is all this guide needs. With clean price $P_k$, accrued interest $a_k$ and outstanding amount $N_k$, bond $k$ has market value $M_k = N_k (P_k + a_k)$ and weight
+The general arithmetic of a market-value-weighted index is all this guide needs. With clean price $`P_k`$, accrued interest $`a_k`$ and outstanding amount $`N_k`$, bond $`k`$ has market value $`M_k = N_k (P_k + a_k)`$ and weight
 
-$$w_k = \frac{M_k}{\sum_j M_j}.$$
+```math
+w_k = \frac{M_k}{\sum_j M_j}.
+```
 
-The index return over a period is $\sum_k w_k r_k$ with the weights taken at the start of the period. A principal loss shows up as a fall in price, while the coupon component adds up the spread accrued and the collateral yield.
+The index return over a period is $`\sum_k w_k r_k`$ with the weights taken at the start of the period. A principal loss shows up as a fall in price, while the coupon component adds up the spread accrued and the collateral yield.
 
 ### 1.4 What the research says
 
@@ -134,20 +136,22 @@ A short reading list is in the README. The findings that matter for the method, 
 
 ### 2.2 The active return and its summary
 
-In scenario $s$ the book returns $r_P(s)$ and the index returns $r_B(s)$. The collateral rate is common to all bonds, to the index and to cash, which removes it from any comparison between them. The active return is
+In scenario $`s`$ the book returns $`r_P(s)`$ and the index returns $`r_B(s)`$. The collateral rate is common to all bonds, to the index and to cash, which removes it from any comparison between them. The active return is
 
-$$A(s) = r_P(s) - r_B(s).$$
+```math
+A(s) = r_P(s) - r_B(s).
+```
 
 Six numbers summarise its distribution:
 
 | Number | Definition | Meaning |
 |---|---|---|
-| $E[A]$ | mean of $A$ | expected return over the index |
-| $\mathrm{TE}$ | standard deviation of $A$ | tracking error |
-| $\mathrm{IR}$ | $E[A]/\mathrm{TE}$ | information ratio |
-| $P(\text{beat})$ | $P(A > 0)$ | probability of beating the index |
-| $p_5$ | 5th percentile of $A$ | a bad year |
-| worst 1% | mean of the lowest 1% of $A$ | a very bad year |
+| $`E[A]`$ | mean of $`A`$ | expected return over the index |
+| $`\mathrm{TE}`$ | standard deviation of $`A`$ | tracking error |
+| $`\mathrm{IR}`$ | $`E[A]/\mathrm{TE}`$ | information ratio |
+| $`P(\text{beat})`$ | $`P(A > 0)`$ | probability of beating the index |
+| $`p_5`$ | 5th percentile of $`A`$ | a bad year |
+| worst 1% | mean of the lowest 1% of $`A`$ | a very bad year |
 
 ![Active return of the demo book in one parameter draw](../figures/active_return.png)
 
@@ -157,27 +161,31 @@ The figure shows the demo's base book in one parameter draw (synthetic). The dis
 
 Used alone, each of the simpler candidates has a flaw.
 
-- Ranking on $E[A]$ favours the highest-yielding bonds and is blind to the tracking error they bring.
-- Ranking on $\mathrm{TE}$ favours replicating the index, a strategy with no chance of outperforming.
-- Ranking on $P(\text{beat})$ favours bonds with a fat spread and a remote trigger. They improve the odds of a good year and leave the book exposed to a severe one.
+- Ranking on $`E[A]`$ favours the highest-yielding bonds and is blind to the tracking error they bring.
+- Ranking on $`\mathrm{TE}`$ favours replicating the index, a strategy with no chance of outperforming.
+- Ranking on $`P(\text{beat})`$ favours bonds with a fat spread and a remote trigger. They improve the odds of a good year and leave the book exposed to a severe one.
 
 Grinold and Kahn (2000) measure benchmark-relative performance by the information ratio, the active return earned per unit of tracking error. The method ranks options by the increase in that ratio.
 
 ### 2.4 The score
 
-Buying option $k$ moves a share $\delta$ of the book from cash into the option. Let $x_k$ be the option's excess return over cash. The new active return is $A_k = A + \delta x_k$, so
+Buying option $`k`$ moves a share $`\delta`$ of the book from cash into the option. Let $`x_k`$ be the option's excess return over cash. The new active return is $`A_k = A + \delta x_k`$, so
 
-$$E[A_k] = E[A] + \delta E[x_k], \qquad \mathrm{Var}(A_k) = \mathrm{Var}(A) + 2\delta\,\mathrm{Cov}(A, x_k) + \delta^2 \mathrm{Var}(x_k),$$
+```math
+E[A_k] = E[A] + \delta E[x_k], \qquad \mathrm{Var}(A_k) = \mathrm{Var}(A) + 2\delta\,\mathrm{Cov}(A, x_k) + \delta^2 \mathrm{Var}(x_k),
+```
 
 and the score is
 
-$$\text{score}_k = \frac{E[A_k]}{\sqrt{\mathrm{Var}(A_k)}} - \frac{E[A]}{\sqrt{\mathrm{Var}(A)}}.$$
+```math
+\text{score}_k = \frac{E[A_k]}{\sqrt{\mathrm{Var}(A_k)}} - \frac{E[A]}{\sqrt{\mathrm{Var}(A)}}.
+```
 
 Only five moments are needed per option, so the book does not have to be simulated again for each one.
 
-The covariance term carries the benchmark logic. A bond that tends to lose in the scenarios where the book already trails the index has a positive covariance with $A$ and adds tracking error. A bond the index holds and the book lacks has a negative covariance: buying it closes a gap and removes tracking error. Two bonds with the same spread and EL can therefore score very differently for the same book.
+The covariance term carries the benchmark logic. A bond that tends to lose in the scenarios where the book already trails the index has a positive covariance with $`A`$ and adds tracking error. A bond the index holds and the book lacks has a negative covariance: buying it closes a gap and removes tracking error. Two bonds with the same spread and EL can therefore score very differently for the same book.
 
-Cash scores exactly zero, since its $x$ is zero in every scenario.
+Cash scores exactly zero, since its $`x`$ is zero in every scenario.
 
 **Watch out.** A score is specific to a single purchase of a given size made by a given book. Summing the scores of several purchases is not valid, and a different book would produce different scores.
 
@@ -198,7 +206,7 @@ With the inputs held fixed, outcomes still vary from one scenario to the next. T
 
 ### 2.7 Decisions as probabilities
 
-With $D$ draws, each option has $D$ scores. All options in a draw share one set of random numbers, so their scores can be paired. The fraction of draws where option $a$ outscores option $b$ estimates the probability that $a$ is the better purchase. Chapter 8 explains why this is sharper than comparing two intervals.
+With $`D`$ draws, each option has $`D`$ scores. All options in a draw share one set of random numbers, so their scores can be paired. The fraction of draws where option $`a`$ outscores option $`b`$ estimates the probability that $`a`$ is the better purchase. Chapter 8 explains why this is sharper than comparing two intervals.
 
 ---
 
@@ -245,9 +253,11 @@ The original project rebuilt the Swiss Re Global Cat Bond Index from weekly pric
 
 ### 4.2 The index in the simulation
 
-Given members and weights $w_k$ at the valuation date, the index's return in scenario $s$ is
+Given members and weights $`w_k`$ at the valuation date, the index's return in scenario $`s`$ is
 
-$$r_B(s) = \sum_k w_k\, r_k(s),$$
+```math
+r_B(s) = \sum_k w_k\, r_k(s),
+```
 
 with each bond valued from its starting price to its simulated price a year later, including losses and coupons. The index pays no trading costs.
 
@@ -257,7 +267,7 @@ The index slice is the option of putting the ticket into the index's bonds at in
 
 ### 4.4 In the demo
 
-The demo's index is all 121 invented bonds at market-value weights, $w_k \propto N_k P_k$. A test checks that a book holding exactly the index's weights has zero active return in every scenario.
+The demo's index is all 121 invented bonds at market-value weights, $`w_k \propto N_k P_k`$. A test checks that a book holding exactly the index's weights has zero active return in every scenario.
 
 ---
 
@@ -271,27 +281,31 @@ The original tool used spread roll-down, spread-factor and post-event shock mode
 
 ### 5.1 From spread to price
 
-A cat bond with coupon spread $c$, market spread $s$ and $\tau$ years to maturity, discounted at the collateral rate $r_f$ plus $s$, has a clean price close to
+A cat bond with coupon spread $`c`$, market spread $`s`$ and $`\tau`$ years to maturity, discounted at the collateral rate $`r_f`$ plus $`s`$, has a clean price close to
 
-$$P(s, \tau) = 100 + 100\,(c - s)\,a(\tau, r_f + s), \qquad a(\tau, y) = \frac{1 - e^{-y\tau}}{y}.$$
+```math
+P(s, \tau) = 100 + 100\,(c - s)\,a(\tau, r_f + s), \qquad a(\tau, y) = \frac{1 - e^{-y\tau}}{y}.
+```
 
-The annuity factor $a$ is the bond's spread duration. A bond with a coupon above the market spread trades above par, and a longer bond's price moves more for the same change in spread.
+The annuity factor $`a`$ is the bond's spread duration. A bond with a coupon above the market spread trades above par, and a longer bond's price moves more for the same change in spread.
 
 ### 5.2 The spread move in the demo
 
-For bond $k$ in peril group $g$ and scenario $s$, the change in log spread over the year is
+For bond $`k`$ in peril group $`g`$ and scenario $`s`$, the change in log spread over the year is
 
-$$\Delta \log s_k = -\rho\,u_k + \sigma_m\, m(s) + \sigma_g\, f_g(s) + \sigma_o\, e_k(s) + \kappa_m\, h\!\left(\frac{L_B(s)}{\ell}\right) + \kappa_g\, h\!\left(\frac{L_g(s)}{\ell}\right).$$
+```math
+\Delta \log s_k = -\rho\,u_k + \sigma_m\, m(s) + \sigma_g\, f_g(s) + \sigma_o\, e_k(s) + \kappa_m\, h\!\left(\frac{L_B(s)}{\ell}\right) + \kappa_g\, h\!\left(\frac{L_g(s)}{\ell}\right).
+```
 
-- **Roll-down.** $u_k = \min(1/\tau_k, 1)$ is the share of the bond's remaining life used up during the year, and $\rho$ is the fall in log spread over a full remaining life.
-- **Factors.** $m$, $f_g$ and $e_k$ are independent standard normal draws for the market, the peril group and the bond.
-- **Post-event shock.** $L_B(s)$ is the index's loss in the scenario and $L_g(s)$ the loss of the index's bonds in group $g$; $\ell$ is a loss scale and $h(z) = 1 - e^{-z}$, which rises quickly for small losses and levels off at one. A scenario with a large loss widens every spread, and widens the affected group more. The form and its parameters are invented for the demo.
+- **Roll-down.** $`u_k = \min(1/\tau_k, 1)`$ is the share of the bond's remaining life used up during the year, and $`\rho`$ is the fall in log spread over a full remaining life.
+- **Factors.** $`m`$, $`f_g`$ and $`e_k`$ are independent standard normal draws for the market, the peril group and the bond.
+- **Post-event shock.** $`L_B(s)`$ is the index's loss in the scenario and $`L_g(s)`$ the loss of the index's bonds in group $`g`$; $`\ell`$ is a loss scale and $`h(z) = 1 - e^{-z}`$, which rises quickly for small losses and levels off at one. A scenario with a large loss widens every spread, and widens the affected group more. The form and its parameters are invented for the demo.
 
 The shock is tied to the losses of the same scenario. A year with a large hurricane is then also a year in which surviving bonds are marked down, which is when a book that is overweight the affected peril trails the index twice.
 
 ### 5.3 Parameter uncertainty
 
-$\rho$, $\sigma_m$, $\sigma_g$, $\kappa_m$ and $\kappa_g$ are each drawn once per parameter draw from a normal distribution around a central value. In a real application the central values and standard errors would come from fitting the model to a history of quotes. In the demo they are invented.
+$`\rho`$, $`\sigma_m`$, $`\sigma_g`$, $`\kappa_m`$ and $`\kappa_g`$ are each drawn once per parameter draw from a normal distribution around a central value. In a real application the central values and standard errors would come from fitting the model to a history of quotes. In the demo they are invented.
 
 ---
 
@@ -303,33 +317,39 @@ $\rho$, $\sigma_m$, $\sigma_g$, $\kappa_m$ and $\kappa_g$ are each drawn once pe
 
 ### 6.1 Scenarios
 
-`cbselect/events.py` simulates 10,000 years. In each year, each peril group $g$ has a standard normal severity driver $Z_g$ and an event date $T_g$ expressed as a fraction of the year. Bond $k$ in group $g$ has its own driver
+`cbselect/events.py` simulates 10,000 years. In each year, each peril group $`g`$ has a standard normal severity driver $`Z_g`$ and an event date $`T_g`$ expressed as a fraction of the year. Bond $`k`$ in group $`g`$ has its own driver
 
-$$D_k = \sqrt{\beta}\, Z_g + \sqrt{1 - \beta}\, \varepsilon_k,$$
+```math
+D_k = \sqrt{\beta}\, Z_g + \sqrt{1 - \beta}\, \varepsilon_k,
+```
 
-with independent standard normal $\varepsilon_k$. This is a one-factor Gaussian copula: bonds on the same peril tend to lose in the same years, and $\beta$ sets how strongly. The multi-peril group uses the larger of the US wind and US earthquake drivers and takes that peril's event date.
+with independent standard normal $`\varepsilon_k`$. This is a one-factor Gaussian copula: bonds on the same peril tend to lose in the same years, and $`\beta`$ sets how strongly. The multi-peril group uses the larger of the US wind and US earthquake drivers and takes that peril's event date.
 
 ### 6.2 From driver to principal loss
 
-Bond $k$ loses principal linearly between its attachment level $d^A_k$ and its exhaustion level $d^E_k$:
+Bond $`k`$ loses principal linearly between its attachment level $`d^A_k`$ and its exhaustion level $`d^E_k`$:
 
-$$\ell_k = \min\!\left(\max\!\left(\frac{D_k - d^A_k}{d^E_k - d^A_k},\, 0\right),\, 1\right) \cdot \mathbf{1}\{T_g < \tau_k\}.$$
+```math
+\ell_k = \min\!\left(\max\!\left(\frac{D_k - d^A_k}{d^E_k - d^A_k},\, 0\right),\, 1\right) \cdot \mathbf{1}\{T_g < \tau_k\}.
+```
 
-The two levels are set as quantiles of $D_k$ so that the bond's attachment and exhaustion probabilities match their targets. The indicator keeps a loss only if the event falls before the bond matures.
+The two levels are set as quantiles of $`D_k`$ so that the bond's attachment and exhaustion probabilities match their targets. The indicator keeps a loss only if the event falls before the bond matures.
 
 ### 6.3 Seasonality
 
 The event dates follow invented seasonal shapes: late summer for US wind and Pacific typhoon, winter for European wind, and uniform through the year for earthquake. The demo's valuation date is 1 January, so the horizon is a calendar year.
 
-The horizon EL is the mean of $\ell_k$ over the scenarios. For a bond with more than a year to run it equals the annual EL. For a short bond it can be far lower. In the demo's universe, one US wind bond with 0.4 years to maturity has an annual EL of 4.27% and a horizon EL of 0.06%.
+The horizon EL is the mean of $`\ell_k`$ over the scenarios. For a bond with more than a year to run it equals the annual EL. For a short bond it can be far lower. In the demo's universe, one US wind bond with 0.4 years to maturity has an annual EL of 4.27% and a horizon EL of 0.06%.
 
 ### 6.4 From loss to return
 
-Over the year, 1 unit of money invested in bond $k$ at price $P_0$ returns, in excess of the collateral rate,
+Over the year, 1 unit of money invested in bond $`k`$ at price $`P_0`$ returns, in excess of the collateral rate,
 
-$$x_k = \frac{(1 - \ell_k)\,P_1 + 100\,c_k \min(\tau_k, 1)\,(1 - \ell_k/2)}{P_0} - 1,$$
+```math
+x_k = \frac{(1 - \ell_k)\,P_1 + 100\,c_k \min(\tau_k, 1)\,(1 - \ell_k/2)}{P_0} - 1,
+```
 
-where $P_1$ is the price from 5.1 at the new spread and $\tau_k - 1$ years to maturity, or 100 if the bond matures inside the year. The coupon accrues on surviving principal, and a loss is assumed to fall halfway through the holding period on average. After a bond matures the money earns the collateral rate, which adds no excess return.
+where $`P_1`$ is the price from 5.1 at the new spread and $`\tau_k - 1`$ years to maturity, or 100 if the bond matures inside the year. The coupon accrues on surviving principal, and a loss is assumed to fall halfway through the holding period on average. After a bond matures the money earns the collateral rate, which adds no excess return.
 
 ---
 
@@ -351,7 +371,7 @@ The original tool ran 200 parameter draws of 10,000 catastrophe scenarios. The d
 ### 7.2 What a draw samples in the demo
 
 - **Scenario years.** Each draw takes a bootstrap sample of the 10,000 years. An extreme year may be absent from one sample and duplicated in another, so the draws also reflect the error from working with a finite scenario set.
-- **EL error.** Each bond's attachment and exhaustion levels are shifted by $\eta_g + \eta_k$, a normal error shared by the peril group plus a normal error of its own. Lowering the levels makes losses more frequent. The group part represents a catastrophe model being wrong about a whole peril, and the bond part represents it being wrong about one structure.
+- **EL error.** Each bond's attachment and exhaustion levels are shifted by $`\eta_g + \eta_k`$, a normal error shared by the peril group plus a normal error of its own. Lowering the levels makes losses more frequent. The group part represents a catastrophe model being wrong about a whole peril, and the bond part represents it being wrong about one structure.
 - **Spread parameters.** As in 5.3.
 
 ### 7.3 Common random numbers
@@ -373,8 +393,8 @@ Existing holdings and the index are valued from mid to mid. A purchase is made a
 2. Compute every bond's loss in every scenario (6.2), with the draw's EL error.
 3. Compute the index's loss and each peril group's loss per scenario, and from them the post-event shock (5.2).
 4. Compute every bond's spread move and return (5.2, 6.4).
-5. Form the active return $A$ of the book against the index.
-6. For each option, compute $E[x]$, $\mathrm{Var}(x)$ and $\mathrm{Cov}(A, x)$, and from them the score (2.4).
+5. Form the active return $`A`$ of the book against the index.
+6. For each option, compute $`E[x]`$, $`\mathrm{Var}(x)`$ and $`\mathrm{Cov}(A, x)`$, and from them the score (2.4).
 7. Keep the scores and the book's six numbers. Discard the scenario arrays.
 
 ---
@@ -385,9 +405,11 @@ Existing holdings and the index are valued from mid to mid. A purchase is made a
 
 ### 8.1 Probabilities from paired draws
 
-A run gives a matrix of scores with one row per draw and one column per option. For two options $a$ and $b$,
+A run gives a matrix of scores with one row per draw and one column per option. For two options $`a`$ and $`b`$,
 
-$$P(a > b) = \frac{1}{D}\sum_{d=1}^{D} \left( \mathbf{1}\{S_{d,a} > S_{d,b}\} + \tfrac{1}{2}\,\mathbf{1}\{S_{d,a} = S_{d,b}\} \right).$$
+```math
+P(a > b) = \frac{1}{D}\sum_{d=1}^{D} \left( \mathbf{1}\{S_{d,a} > S_{d,b}\} + \tfrac{1}{2}\,\mathbf{1}\{S_{d,a} = S_{d,b}\} \right).
+```
 
 Exact ties count half, so an option compared with itself gets 0.5. The demo reports three such probabilities for every option: against cash (whose score is always 0), against the index slice, and against the new issue.
 
@@ -472,11 +494,13 @@ This last result checks that the pieces fit together and nothing more. The model
 
 ### 10.3 The matching problem
 
-Let $f_k$ be the forecast excess return of bond $k$ bought at the ask (the median over draws of $E[x_k]$), $e_k$ its horizon EL, $g(k)$ its peril group, and $w^B$ the index weights. The book's weights $w$ solve
+Let $`f_k`$ be the forecast excess return of bond $`k`$ bought at the ask (the median over draws of $`E[x_k]`$), $`e_k`$ its horizon EL, $`g(k)`$ its peril group, and $`w^B`$ the index weights. The book's weights $`w`$ solve
 
-$$\max_w \sum_k f_k w_k \quad \text{subject to} \quad \sum_{k:\,g(k)=g} w_k = \sum_{k:\,g(k)=g} w^B_k \ \text{ for each group } g, \qquad \sum_k e_k w_k \le \sum_k e_k w^B_k, \qquad 0 \le w_k \le \bar{w}.$$
+```math
+\max_w \sum_k f_k w_k \quad \text{subject to} \quad \sum_{k:\,g(k)=g} w_k = \sum_{k:\,g(k)=g} w^B_k \ \text{ for each group } g, \qquad \sum_k e_k w_k \le \sum_k e_k w^B_k, \qquad 0 \le w_k \le \bar{w}.
+```
 
-The peril constraints add up to one, so the book is fully invested. The cap $\bar{w}$ sets how many bonds the book holds: a solution of a linear programme puts most bonds at either zero or the cap. The demo uses $\bar{w} = 2.5\%$ and solves the problem with the HiGHS solver in SciPy.
+The peril constraints add up to one, so the book is fully invested. The cap $`\bar{w}`$ sets how many bonds the book holds: a solution of a linear programme puts most bonds at either zero or the cap. The demo uses $`\bar{w} = 2.5\%`$ and solves the problem with the HiGHS solver in SciPy.
 
 ![Peril weights of the index, the base book and the matched book](../figures/matched_book.png)
 

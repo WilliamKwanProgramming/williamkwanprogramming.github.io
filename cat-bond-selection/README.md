@@ -8,9 +8,11 @@ This repository describes a tool I built for that question while working on the 
 
 ## The method in brief
 
-1. **One yardstick.** For a book with 12-month return $r_P$ and an index with return $r_B$, the active return is $A = r_P - r_B$. Its mean is the expected active return, its standard deviation is the tracking error $\mathrm{TE}$, and their ratio is the information ratio $\mathrm{IR} = E[A]/\mathrm{TE}$.
-2. **One score per option.** Moving a share $\delta$ of the book from cash into an option with excess return $x$ changes the active return to $A + \delta x$. The score is the change in the information ratio,
-   $$\Delta\mathrm{IR} = \frac{E[A] + \delta E[x]}{\sqrt{\mathrm{Var}(A) + 2\delta\,\mathrm{Cov}(A,x) + \delta^2\mathrm{Var}(x)}} - \frac{E[A]}{\sqrt{\mathrm{Var}(A)}}.$$
+1. **One yardstick.** For a book with 12-month return $`r_P`$ and an index with return $`r_B`$, the active return is $`A = r_P - r_B`$. Its mean is the expected active return, its standard deviation is the tracking error $`\mathrm{TE}`$, and their ratio is the information ratio $`\mathrm{IR} = E[A]/\mathrm{TE}`$.
+2. **One score per option.** Moving a share $`\delta`$ of the book from cash into an option with excess return $`x`$ changes the active return to $`A + \delta x`$. The score is the change in the information ratio,
+   ```math
+   \Delta\mathrm{IR} = \frac{E[A] + \delta E[x]}{\sqrt{\mathrm{Var}(A) + 2\delta\,\mathrm{Cov}(A,x) + \delta^2\mathrm{Var}(x)}} - \frac{E[A]}{\sqrt{\mathrm{Var}(A)}}.
+   ```
    Cash scores exactly zero. A new issue, every eligible secondary bond and a slice of the index are scored the same way at the same ticket.
 3. **Two layers of simulation.** The inner layer is a set of catastrophe scenarios, each one simulated year of losses with its own spread moves. The outer layer is a set of parameter draws, each a different guess at inputs that are estimated and uncertain. The original tool modelled spreads with roll-down, spread-factor and post-event shock models. The demo has a simple version of each, and its parameter draws cover each bond's expected loss and the spread-model parameters.
 4. **Probabilities in place of a sort order.** Every option is valued on the same random numbers within a draw. Counting the draws in which one option outscores another turns each pairwise comparison into a probability, and many pairs turn out too close to call.
